@@ -11,7 +11,7 @@ Hands-free, expert-level guidance for assembly and repair when trained help isn'
 Built at the hackathon (Nov 20-21, 2026) on MicroLumin MLVision M6 glasses by five students from Columbia and NYU.
 
 <p align="center">
-  <a href="media/demo.mp4"><img src="assets/demo-preview-steps.gif" alt="Maverick demo: the red rear is pressed on, the lens confirms the step, then moves on to the minifigure" width="540"></a>
+  <a href="media/demo.mp4"><img src="assets/demo-preview-steps.gif" alt="Maverick demo: the lens confirms the red rear is attached, then guides the minifigure into the driver's seat" width="720"></a>
   <br><sub>Click for the full demo video (67 s, with sound)</sub>
 </p>
 
