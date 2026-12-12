@@ -163,12 +163,19 @@ weaker look beats a slow, sharper one once the wearer's head is moving.
   camera, detector and display all on). Keep them on power for anything longer than a
   short walk-around.
 
-## Roadmap: faster on-device detection
+## Roadmap: low-latency detection with C++
+
+**December 2026: profiling in progress.**
 
 We chose Python for the hub, training, export, and replay because it was the simplest
 way to build and iterate on the pipeline in the time we had at the hackathon. The
-MicroLumin MLVision M6 app is Java, not Python: [`Detector.java`](../glasses-app/app/src/main/java/com/maverick/glasses/Detector.java)
-handles camera frames and boxes, and ONNX Runtime already runs the model in native code.
+MicroLumin MLVision M6 app is written in Java and runs the model through native ONNX Runtime.
+
+Changing languages alone won't speed up the model's kernels. The opportunity is around
+inference: today [`Detector.java`](../glasses-app/app/src/main/java/com/maverick/glasses/Detector.java)
+converts NV21 camera frames, copies tensor data, and decodes detection boxes. Moving
+those steps into one C++ call lets us reuse buffers and avoid intermediate copies.
+The goal is low latency from camera frame to displayed box.
 
 Jordan Mahmood is working with MicroLumin to migrate the on-device detection pipeline
 to **C++ using the Android NDK** (Android 9 / API 28, `arm64-v8a`). The migration gives
