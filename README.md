@@ -38,9 +38,9 @@ The parts are found by a small detector we train ourselves, and we built the who
 3. **Test bench.** `glasses_sim.py` replays a real recorded run through exactly the glasses' processing, predicts on-device latency from timings measured on the device, and simulates what the wearer would see at that latency.
 4. **Hot swap.** The glasses download whichever model `meta.json` points at. No reinstall.
 
-The same network on the glasses takes 900 to 1400 ms a look as exported, 244 ms after the pipeline, and 116 ms for our half-width variant. Full method and numbers: [docs/edge-detection.md](docs/edge-detection.md).
+On the glasses, YOLO11n took 900 to 1400 ms per look as exported and 244 ms after optimization. The separate half-width variant clocked 116 ms per look in the on-device timing benchmark. Full method and numbers: [docs/edge-detection.md](docs/edge-detection.md).
 
-Detection runs on the Mac hub by default (about 23 ms a look) and on the glasses with one switch: "Find parts on the glasses" in the phone app or the display page's Settings.
+Detection runs on the Mac hub by default (about 23 ms a look) and on the glasses with one switch: "Find parts on the glasses" in the phone app or the display page's Settings. We chose Python for the hub and model tooling to move quickly at the hackathon; the glasses already use Java and native ONNX Runtime. Our [C++/Android NDK roadmap](docs/edge-detection.md#roadmap-faster-on-device-detection) targets the on-device detection path.
 
 ## How it fits together
 

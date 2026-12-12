@@ -163,10 +163,41 @@ weaker look beats a slow, sharper one once the wearer's head is moving.
   camera, detector and display all on). Keep them on power for anything longer than a
   short walk-around.
 
-## Next
+## Roadmap: faster on-device detection
 
-- Give the detector thread the core to itself while the camera upload is off.
-- A crop around the build instead of the whole view, so 320 px covers what matters.
+We chose Python for the hub, training, export, and replay because it was the simplest
+way to build and iterate on the pipeline in the time we had at the hackathon. The
+MicroLumin MLVision M6 app is Java, not Python: [`Detector.java`](../glasses-app/app/src/main/java/com/maverick/glasses/Detector.java)
+handles camera frames and boxes, and ONNX Runtime already runs the model in native code.
+Changing languages alone won't speed up the model's kernels.
+
+**Recommendation: C++ with the Android NDK** (Android 9 / API 28, `arm64-v8a`). It gives
+us direct access to ONNX Runtime's native API, reusable tensor buffers, and ARM NEON
+where profiling justifies it. Keep Java for the camera, UI, and model downloads, and
+Python for the hub and model tooling. Don't rewrite the rest of the app.
+
+1. **Profile the shipping baseline on the M6.** Use the same `g320q.onnx` and camera input.
+   Record p50 and p95 for preprocessing, model execution, postprocessing, and camera
+   frame to displayed box. Compare upload on and off; keep the tracker and HUD running
+   in the full-app test. Run after warmup and over a sustained session to expose thermal
+   throttling. The 244 ms detector benchmark and 530–560 ms live session are separate
+   measurements, not interchangeable baselines.
+2. **Prototype one C++ call per detection.** Convert NV21 directly into a reusable ONNX
+   input buffer, run the same model with ONNX Runtime, then decode and suppress boxes
+   before returning compact results to Java. Avoid intermediate tensor copies; add NEON
+   only to measured hotspots. Keep thresholds, box coordinates, newest-frame behavior,
+   and model hot-swapping unchanged. Replay the same frames through both paths to verify
+   that their detections agree before benchmarking speed.
+3. **If model execution still dominates, optimize the model/runtime.** Profile operator
+   costs and check which convolutions stay in INT8. Try a smaller model input paired
+   with a crop around the build, so the network does less work while keeping more
+   detail on the parts than a full-frame resize to the same size. Compare a CPU runtime
+   such as ncnn only if it can run a comparable quantized model. Measure alongside
+   camera upload; a faster isolated run isn't enough.
+4. **Ship only after an on-device A/B test.** Aim for p50 detector latency of 200 ms or
+   less and lower p95 camera-to-box latency than Java under the same full-app load.
+   Preserve the shipping model's 68% live overlap on the recorded build and the tracker's
+   30 fps. Keep the existing path as a fallback until the new path meets those targets.
 
 ## Commands
 
