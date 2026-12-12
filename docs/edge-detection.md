@@ -169,12 +169,12 @@ We chose Python for the hub, training, export, and replay because it was the sim
 way to build and iterate on the pipeline in the time we had at the hackathon. The
 MicroLumin MLVision M6 app is Java, not Python: [`Detector.java`](../glasses-app/app/src/main/java/com/maverick/glasses/Detector.java)
 handles camera frames and boxes, and ONNX Runtime already runs the model in native code.
-Changing languages alone won't speed up the model's kernels.
 
-**Recommendation: C++ with the Android NDK** (Android 9 / API 28, `arm64-v8a`). It gives
+Jordan Mahmood is working with MicroLumin to migrate the on-device detection pipeline
+to **C++ using the Android NDK** (Android 9 / API 28, `arm64-v8a`). The migration gives
 us direct access to ONNX Runtime's native API, reusable tensor buffers, and ARM NEON
-where profiling justifies it. Keep Java for the camera, UI, and model downloads, and
-Python for the hub and model tooling. Don't rewrite the rest of the app.
+where profiling justifies it. Java stays in place for the camera, UI, and model
+downloads, and Python stays in place for the hub and model tooling.
 
 1. **Profile the shipping baseline on the M6.** Use the same `g320q.onnx` and camera input.
    Record p50 and p95 for preprocessing, model execution, postprocessing, and camera
