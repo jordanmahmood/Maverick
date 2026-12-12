@@ -84,8 +84,8 @@ A 10.5 MB float model becomes about 3 MB.
 
 `train_pico.py` trains a network half as wide as YOLO11n (about 0.8 M parameters, a third
 of the work per look). There are no pretrained weights at that width, so it trains
-from scratch on our own data. The 320x256 8-bit variant ran in 116 ms per look in the
-on-device timing benchmark.
+from scratch on our own data. The 320x256 8-bit version is the final build and ran in
+116 ms per look in the on-device timing benchmark.
 
 ### 5. The test bench: `glasses_sim.py`
 
@@ -150,8 +150,11 @@ weaker look beats a slow, sharper one once the wearer's head is moving.
 
 ## Where it stands
 
-- `g320q.onnx` is the model the glasses run. It clears the accuracy bar (68% live on the
-  build) and misses the 200 ms latency budget by about 45 ms.
+- The final build runs the half-width network (320x256, 8-bit). It ran in 116 ms per look
+  in the on-device timing benchmark, inside the 200 ms latency budget, and scored 65% live
+  on the build. Against `g320q` (the quantized YOLO11n, 244 ms and 68%) that is 52.5% less
+  time per look (2.1 times faster, about 4.1 to 8.6 looks a second) for a 3-point drop in
+  live accuracy, which is 4.4% of the 68% (95.6% of the accuracy kept).
 - In the full app, with the camera upload, the tracker and the HUD all running, a look
   took about 530 to 560 ms in the last live session on 2026-11-21. That is why the demo
   defaults to the Mac hub: the hub's model answers in about 23 ms and sees small parts
@@ -183,11 +186,11 @@ us direct access to ONNX Runtime's native API, reusable tensor buffers, and ARM 
 where profiling justifies it. Java stays in place for the camera, UI, and model
 downloads, and Python stays in place for the hub and model tooling.
 
-1. **Profile the shipping baseline on the M6.** Use the same `g320q.onnx` and camera input.
+1. **Profile the shipping baseline on the M6.** Use the same half-width model (`p320q`) and camera input.
    Record p50 and p95 for preprocessing, model execution, postprocessing, and camera
    frame to displayed box. Compare upload on and off; keep the tracker and HUD running
    in the full-app test. Run after warmup and over a sustained session to expose thermal
-   throttling. The 244 ms detector benchmark and 530–560 ms live session are separate
+   throttling. The 116 ms detector benchmark and 530–560 ms live session are separate
    measurements, not interchangeable baselines.
 2. **Prototype one C++ call per detection.** Convert NV21 directly into a reusable ONNX
    input buffer, run the same model with ONNX Runtime, then decode and suppress boxes
@@ -203,7 +206,7 @@ downloads, and Python stays in place for the hub and model tooling.
    camera upload; a faster isolated run isn't enough.
 4. **Ship only after an on-device A/B test.** Aim for p50 detector latency of 200 ms or
    less and lower p95 camera-to-box latency than Java under the same full-app load.
-   Preserve the shipping model's 68% live overlap on the recorded build and the tracker's
+   Preserve the shipping model's 65% live overlap on the recorded build and the tracker's
    30 fps. Keep the existing path as a fallback until the new path meets those targets.
 
 ## Commands
